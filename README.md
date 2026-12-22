@@ -15,3 +15,4 @@ Link: https://archive.ics.uci.edu/dataset/863/maternal+health+risk
 After applying the tools and methods to the dataset, I found that Blood Sugar shows the highest link with risk level, then comes Systolic Blood pressure, both with moderate correlation, then comes body temperature. The other factors show weak correlation. There is no strong correlation to risk level with any measurement, and all correlations are positive.
 
 # view the report:
+https://fatmaalketbi.github.io/maternal-health-risk/RiskLevel.html

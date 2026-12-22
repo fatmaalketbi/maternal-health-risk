@@ -1,0 +1,102 @@
+---
+title: "Maternal risk level project"
+author: "Fatima"
+date: "2026-12-20"
+output: html_document
+---
+## Introduction
+Maternal risks are a common health problem in many countries. In this project I will explore which health measurements are most linked to high risk pregnancies. 
+
+## Dataset
+I used the maternal health risk dataset from UCI, the data has been collected from different hospitals, clinics, and communities in Bangladesh, through IoT based risk monitoring system. There are 6 numerical features in this dataset (Age (measured in years), SystolicBP (peak level of pressure, measured in mmHg), DiastolicBP(lowest value of pressure, measured in mmHg), BS (Blood sugar, measured in mmol/L), BodyTemp (Body temperature, measured in Fahrenheit), HeartRate (resting heart rate, measured in bpm)), 1014 instances (though UCI mentioned it is 1013), and one target categorical variable (risk level).
+https://archive.ics.uci.edu/dataset/863/maternal+health+risk 
+
+
+## loading and understanding the data 
+```{r setup}
+knitr::opts_chunk$set(echo = TRUE)
+df<-read.csv("Maternal Health Risk Data Set.csv")
+
+head(df)
+str(df)
+
+```
+
+## cleaning the dataset
+
+```{r cleaning}
+sum(is.na(df)) #the dataset says there is no missing values but i still checked
+df[duplicated(df),] #checking for duplicates because they cause distorted insights
+df<-df[!duplicated(df),] #removing duplicates
+nrow(df)
+summary(df) #check for abnormal range
+df<-df[df$HeartRate>=40,] #
+nrow(df)
+sum(df$Age>50)
+sum(df$Age>55)
+sum(df$Age<13) #i will keep those because although they are abnormal they can still show explanations in risk
+unique(df$RiskLevel) #check for value names
+df$RiskLevel<-factor(df$RiskLevel, levels=c("low risk","mid risk","high risk"))
+table(df$RiskLevel)
+```
+
+
+## data exploration
+
+```{r exploration of the data, echo=FALSE}
+x <- table(df$RiskLevel)
+barplot(x, main="pregnancy count per risk level", xlab="risk level", ylab="pregnancy count", col="pink")
+
+
+```
+
+- low risk>high risk>mid risk, with low risk being higher than the other groups, almost the same size as the two other groups combined.
+
+
+
+```{r risk level factors means}
+aggregate(. ~ RiskLevel, data = df, FUN = mean) #find mean of each factor according to risk level
+```
+
+- the mean of age, systolicBP, DiastolicBP, BS, BodyTemp, HeartRate are all the highest for high risk pregnancies.
+- Age shows a large difference in the mean with a difference of 5-6 years between the other two groups, and blood sugar with a difference of ~4 mmol/L.
+- Blood pressure rises steadily between the 3 groups, from low to mid to high.
+- BodyTemp and HeartRate show differ barely, so they can be weaker signs of risk.
+
+
+```{r boxplots}
+par(mfrow = c(2, 3)) # this puts all 6 boxplots in one place, with 2 rows and 3 columns.
+boxplot(BS ~ RiskLevel, data=df, main="blood sugar by risk levels.", xlab="Risk Level", ylab="Blood Sugar(mmol/L")
+boxplot(Age ~ RiskLevel, data=df, main="Age by risk levels.", xlab="Risk Level", ylab="Age")
+boxplot(SystolicBP ~ RiskLevel, data=df, main="Systolic Blood Pressure by risk levels.", xlab="Risk Level", ylab="SystolicBP")
+boxplot(DiastolicBP ~ RiskLevel, data=df, main="Diastolic Blood Pressure by risk levels.", xlab="Risk Level", ylab="DiastolicBP")
+boxplot(BodyTemp ~ RiskLevel, data=df, main="Body Temperature by risk levels.", xlab="Risk Level", ylab="Body Temp")
+boxplot(HeartRate ~ RiskLevel, data=df, main="Heart rate by risk levels.", xlab="Risk Level", ylab="Heart rate")
+```
+
+- Blood sugar is approximately between 7-8 for both low risk and mid risk, with a few outliers that have higher levels in mid risk, whereas for high risk the median is around 11-12 mmol/L with a lot of variation, and barely overlaps the other 2 risk levels.
+
+- Age is higher for high risk, with some overlap with other risk levels, mid risk and low risk are overlapping a lot with more outliers (older women between 50 and 70 years) in low risk.
+
+- Systolic Blood pressure (peak pressure), there is some overlap between the different risk levels, mid-risk and high-risk have similar medians, with women that have high-risk pregnancies having higher Systolic blood pressure.
+
+- The medians of the different risk levels for diastolic blood pressure are very close, there is overlap between the interquartile range of the 3 levels. They all have the same upper bound but the lower bound of the boxes are higher the higher the risk. The high risk box reaches higher than the other two levels. It could be a weak signal because of the high overlap.
+
+- The different levels share the same median for body temperature. The low risk box shows most of the observations at the median, with a few outliers of a higher body temperature. Mid risk shows there are observations above the median, but high risk has more higher body temperatures than the rest of the risk levels.
+
+- Mid risk and high risk have similar medians, where low risk shows a lower median. There is a lot of overlap between the different risk levels. The lower whiskers is similar for the 3 levels, whereas the upper whisker is slightly higher the higher the risk level. Low risk shows that the observations here is skewed to the right. It could be a weak signal because of the high overlap.
+
+```{r correlation}
+risk_num <- as.numeric(df$RiskLevel)
+round(cor(df[, 1:6], risk_num, method = "spearman"), 2)
+
+```
+- All the correlations are positive to risk level. Blood sugar shows moderate correlation (0.42), but it is the highest out of the other factors, then comes Systolic Blood Pressure with moderate correlation. The other factors (Age, DiastolicBP, Body temperature, heart rate) show weak correlation. None of the factors show strong correlation.
+
+
+## findings
+After exploring, and interpreting different statistical analysis functions, it shows that the blood sugar, and systolic blood pressure are the most linked health measurements to high risk pregnancies. Blood sugar shows that it is linked most with risk level, then comes systolic blood pressure, then body temperature. Although age showed a higher mean, and a higher boxplot, it had a weak correlation with risk level. Other factors also showed lower correlation. Heart rate shows the least correlation compared to the other factors. There does not exist a factor that shows strong correlation with risk level.
+
+## limitations
+The dataset is relatively small, especially after cleaning and removing duplicates it came to 451 instances, from 1014 instances before cleaning. The dataset also comes from a rural area in Bangladesh which is not representative to other areas. Most body temperatures were recorded as 98. Correlation does not mean causation.
+
